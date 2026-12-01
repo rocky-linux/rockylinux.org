@@ -3,41 +3,7 @@ import {
   resolveUrl,
 } from "@/utils/downloadDataProcessor";
 import type { DownloadData, Version } from "@/types/downloads";
-
-type Translations = Parameters<typeof processArchitecturesData>[1];
-
-const translations = {
-  tabs: {},
-  tabsShortened: {},
-  cards: {
-    defaultImages: {
-      title: "Default Images",
-      tooltips: { dvd: "", boot: "", minimal: "", buttonLabel: "" },
-      downloadOptions: { dvd: "DVD ISO", boot: "Boot ISO", minimal: "Minimal" },
-      torrent: "Torrent",
-      checksum: "CHECKSUM",
-      baseOs: "BaseOS",
-      archived: "Archived",
-      checksums: "CHECKSUMS",
-    },
-    cloudImages: { title: "Cloud", downloadOptions: { qcow2: "QCOW2" } },
-    container: {
-      title: "Container",
-      downloadOptions: { fullImage: "Full", minimalImage: "Minimal" },
-    },
-    liveImages: {
-      title: "Live",
-      downloadOptions: { gnome: "GNOME", kde: "KDE" },
-    },
-    rpiImages: { title: "RPi", download: "RPi Image", readMe: "README" },
-    wslImages: { title: "WSL", download: "WSL Image", readMe: "README" },
-    visionfive2Images: {
-      title: "VisionFive 2",
-      download: "VF2 Image",
-      readMe: "README",
-    },
-  },
-} satisfies Translations;
+import { downloadTranslations } from "@/__fixtures__/downloadTranslations";
 
 const makeVersion = (
   downloadOptions: Partial<Version["downloadOptions"]> = {}
@@ -74,7 +40,7 @@ const makeVersion = (
 });
 
 const process = (architectures: DownloadData["architectures"]) =>
-  processArchitecturesData({ architectures }, translations);
+  processArchitecturesData({ architectures }, downloadTranslations);
 
 describe("resolveUrl", () => {
   it("returns plain string entries", () => {
