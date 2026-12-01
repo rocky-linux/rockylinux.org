@@ -98,8 +98,12 @@ type LinkItem = { name: string; link: string };
  * Keep in sync with `extractDownloadUrls` in `scripts/check-download-urls.js`.
  */
 export function resolveUrl(entry?: UrlEntry): string | undefined {
-  if (entry === undefined) return undefined;
-  if (typeof entry === "string") return entry;
+  if (entry === undefined) {
+    return undefined;
+  }
+  if (typeof entry === "string") {
+    return entry;
+  }
   return entry.enabled === false ? undefined : entry.url;
 }
 
