@@ -48,7 +48,9 @@ test.describe("Language Switcher", () => {
 
       for (let i = 0; i < count; i++) {
         const text = await options.nth(i).textContent();
-        if (text) names.push(text);
+        if (text) {
+          names.push(text);
+        }
       }
 
       const collator = new Intl.Collator("en", { sensitivity: "base" });

@@ -1,92 +1,11 @@
-import type { DownloadData, UrlEntry } from "@/types/downloads";
-
-/**
- * A card's downloads and links, plus the version those downloads belong to
- * when it differs from the release. Device images are sometimes pinned to an
- * older build, so `currentVersion` overrides the release label on that card.
- */
-interface ProcessedGroup {
-  downloadOptions: { label: string; link: string }[];
-  links: { name: string; link: string }[];
-  currentVersion?: string;
-}
-
-// Type for processed version data
-interface ProcessedVersion {
-  versionName: string;
-  versionId: string;
-  currentVersion: string;
-  plannedEol: string;
-  defaultImages: ProcessedGroup;
-  cloudImages: ProcessedGroup;
-  containerImages: ProcessedGroup;
-  liveImages: ProcessedGroup;
-  rpiImages: ProcessedGroup;
-  wslImages: ProcessedGroup;
-  visionFive2Images: ProcessedGroup;
-}
-
-// Type for processed architectures data
-type ProcessedArchitectures = Record<string, { versions: ProcessedVersion[] }>;
-
-// Type for the translations object
-interface DownloadTranslations {
-  tabs: Record<string, string>;
-  tabsShortened: Record<string, string>;
-  cards: {
-    defaultImages: {
-      title: string;
-      tooltips: {
-        dvd: string;
-        boot: string;
-        minimal: string;
-        buttonLabel: string;
-      };
-      downloadOptions: {
-        dvd: string;
-        boot: string;
-        minimal: string;
-      };
-      torrent: string;
-      checksum: string;
-      baseOs: string;
-      archived: string;
-      checksums: string;
-    };
-    cloudImages: {
-      title: string;
-      downloadOptions: {
-        qcow2: string;
-      };
-    };
-    container: {
-      title: string;
-      downloadOptions: {
-        fullImage: string;
-        minimalImage: string;
-      };
-    };
-    liveImages: {
-      title: string;
-      downloadOptions: Record<string, string>;
-    };
-    rpiImages: {
-      title: string;
-      download: string;
-      readMe: string;
-    };
-    wslImages: {
-      title: string;
-      download: string;
-      readMe: string;
-    };
-    visionfive2Images: {
-      title: string;
-      download: string;
-      readMe: string;
-    };
-  };
-}
+import type {
+  DownloadData,
+  DownloadTranslations,
+  ProcessedArchitectures,
+  ProcessedGroup,
+  ProcessedVersion,
+  UrlEntry,
+} from "@/types/downloads";
 
 type DownloadOptionItem = { label: string; link: string };
 type LinkItem = { name: string; link: string };
@@ -98,8 +17,12 @@ type LinkItem = { name: string; link: string };
  * Keep in sync with `extractDownloadUrls` in `scripts/check-download-urls.js`.
  */
 export function resolveUrl(entry?: UrlEntry): string | undefined {
-  if (entry === undefined) return undefined;
-  if (typeof entry === "string") return entry;
+  if (entry === undefined) {
+    return undefined;
+  }
+  if (typeof entry === "string") {
+    return entry;
+  }
   return entry.enabled === false ? undefined : entry.url;
 }
 

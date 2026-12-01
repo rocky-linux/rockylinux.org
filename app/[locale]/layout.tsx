@@ -78,7 +78,9 @@ export default async function RootLayout({
   // Enable static rendering for this locale
   setRequestLocale(locale);
 
-  if (!availableLanguages.includes(locale as Locale)) notFound();
+  if (!availableLanguages.includes(locale as Locale)) {
+    notFound();
+  }
 
   const messages = await getMessages();
 

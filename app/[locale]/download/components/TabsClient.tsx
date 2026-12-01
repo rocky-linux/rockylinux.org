@@ -8,6 +8,11 @@ import {
 } from "react";
 import { useSearchParams, usePathname } from "next/navigation";
 import { detectArchitecture } from "@/utils/architectureDetection";
+import type {
+  DownloadTranslations,
+  ProcessedArchitectures,
+  ProcessedVersion,
+} from "@/types/downloads";
 
 import DefaultImageCard from "./DefaultImage/Card";
 import CloudImageCard from "./CloudImage/Card";
@@ -21,89 +26,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-/**
- * A card's downloads and links, plus the version those downloads belong to
- * when it differs from the release. Device images are sometimes pinned to an
- * older build, so `currentVersion` overrides the release label on that card.
- */
-interface ProcessedGroup {
-  downloadOptions: { label: string; link: string }[];
-  links: { name: string; link: string }[];
-  currentVersion?: string;
-}
-
-interface ProcessedVersion {
-  versionName: string;
-  versionId: string;
-  currentVersion: string;
-  plannedEol: string;
-  defaultImages: ProcessedGroup;
-  cloudImages: ProcessedGroup;
-  containerImages: ProcessedGroup;
-  liveImages: ProcessedGroup;
-  rpiImages: ProcessedGroup;
-  wslImages: ProcessedGroup;
-  visionFive2Images: ProcessedGroup;
-}
-
+/** Props for {@link TabsClient}. */
 interface TabsClientProps {
-  architectures: Record<string, { versions: ProcessedVersion[] }>;
-  translations: {
-    tabs: Record<string, string>;
-    tabsShortened: Record<string, string>;
-    selectArchitecture: string;
-    cards: {
-      defaultImages: {
-        title: string;
-        tooltips: {
-          dvd: string;
-          boot: string;
-          minimal: string;
-          buttonLabel: string;
-        };
-        downloadOptions: {
-          dvd: string;
-          boot: string;
-          minimal: string;
-        };
-        torrent: string;
-        checksum: string;
-        baseOs: string;
-        archived: string;
-        checksums: string;
-      };
-      cloudImages: {
-        title: string;
-        downloadOptions: {
-          qcow2: string;
-        };
-      };
-      container: {
-        title: string;
-        downloadOptions: {
-          fullImage: string;
-          minimalImage: string;
-        };
-      };
-      liveImages: {
-        title: string;
-        downloadOptions: Record<string, string>;
-      };
-      rpiImages: {
-        title: string;
-        download: string;
-        readMe: string;
-      };
-      wslImages: {
-        title: string;
-      };
-      visionfive2Images: {
-        title: string;
-        download: string;
-        readMe: string;
-      };
-    };
-  };
+  architectures: ProcessedArchitectures;
+  translations: DownloadTranslations & { selectArchitecture: string };
 }
 
 type GroupKey = Exclude<
@@ -126,7 +52,20 @@ const versionsFor = (versions: ProcessedVersion[], key: GroupKey) =>
       links: version[key].links,
     }));
 
-const TabsClient = ({ architectures, translations }: TabsClientProps) => {
+/**
+ * Architecture switcher for the download page: tabs on desktop, a select on
+ * mobile. The selected architecture is kept in the `?arch=` query param via a
+ * shallow `history.pushState`, so it can be shared and back/forward works.
+ *
+ * @param props - Component props.
+ * @param props.architectures - Processed download cards for each architecture.
+ * @param props.translations - Translated tab, select and card labels.
+ * @returns The architecture tabs with each architecture's download cards.
+ */
+const TabsClient = ({
+  architectures,
+  translations,
+}: Readonly<TabsClientProps>) => {
   const searchParams = useSearchParams();
   const pathname = usePathname();
   const availableArchitectures = Object.keys(architectures);
@@ -179,7 +118,19 @@ const TabsClient = ({ architectures, translations }: TabsClientProps) => {
   const currentArch = clientArch ?? urlArch;
 
   const updateArchitecture = (newArch: string) => {
-    if (!availableArchitectures.includes(newArch)) return;
+    if (!availableArchitectures.includes(newArch)) {
+      return;
+    }
+
+    // A click makes Radix call onValueChange on mousedown and again on focus
+    // when the tab hasn't re-rendered as selected in between, so the same arch
+    // can arrive twice. Skip the repeat so each click adds one history entry.
+    // Read the live URL: the repeat runs before the re-render, so
+    // `searchParams` and `currentArch` still hold the previous arch.
+    const archInUrl = new URLSearchParams(window.location.search).get("arch");
+    if (newArch === archInUrl) {
+      return;
+    }
 
     // Immediately update client state for instant UI response
     startTransition(() => {
