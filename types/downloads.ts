@@ -124,3 +124,94 @@ export interface DownloadData {
     [key: string]: Architecture;
   };
 }
+
+/**
+ * A card's downloads and links, plus the version those downloads belong to
+ * when it differs from the release. Device images are sometimes pinned to an
+ * older build, so `currentVersion` overrides the release label on that card.
+ */
+export interface ProcessedGroup {
+  downloadOptions: { label: string; link: string }[];
+  links: { name: string; link: string }[];
+  currentVersion?: string;
+}
+
+/** One release's processed download cards, keyed by card group. */
+export interface ProcessedVersion {
+  versionName: string;
+  versionId: string;
+  currentVersion: string;
+  plannedEol: string;
+  defaultImages: ProcessedGroup;
+  cloudImages: ProcessedGroup;
+  containerImages: ProcessedGroup;
+  liveImages: ProcessedGroup;
+  rpiImages: ProcessedGroup;
+  wslImages: ProcessedGroup;
+  visionFive2Images: ProcessedGroup;
+}
+
+/** Processed download data for every architecture, keyed by arch. */
+export type ProcessedArchitectures = Record<
+  string,
+  { versions: ProcessedVersion[] }
+>;
+
+/** Translated labels used to build and render the download cards. */
+export interface DownloadTranslations {
+  tabs: Record<string, string>;
+  tabsShortened: Record<string, string>;
+  cards: {
+    defaultImages: {
+      title: string;
+      tooltips: {
+        dvd: string;
+        boot: string;
+        minimal: string;
+        buttonLabel: string;
+      };
+      downloadOptions: {
+        dvd: string;
+        boot: string;
+        minimal: string;
+      };
+      torrent: string;
+      checksum: string;
+      baseOs: string;
+      archived: string;
+      checksums: string;
+    };
+    cloudImages: {
+      title: string;
+      downloadOptions: {
+        qcow2: string;
+      };
+    };
+    container: {
+      title: string;
+      downloadOptions: {
+        fullImage: string;
+        minimalImage: string;
+      };
+    };
+    liveImages: {
+      title: string;
+      downloadOptions: Record<string, string>;
+    };
+    rpiImages: {
+      title: string;
+      download: string;
+      readMe: string;
+    };
+    wslImages: {
+      title: string;
+      download: string;
+      readMe: string;
+    };
+    visionfive2Images: {
+      title: string;
+      download: string;
+      readMe: string;
+    };
+  };
+}

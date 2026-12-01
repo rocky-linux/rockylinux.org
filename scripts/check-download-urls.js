@@ -55,7 +55,9 @@ function extractDownloadUrls(data) {
 
   // Returns the URL of an enabled entry, "disabled", or null for non-URLs
   const resolveEntry = (entry) => {
-    if (isUrl(entry)) return entry;
+    if (isUrl(entry)) {
+      return entry;
+    }
     if (entry && typeof entry === "object" && isUrl(entry.url)) {
       return entry.enabled === false ? "disabled" : entry.url;
     }
@@ -196,7 +198,9 @@ function checkUrlOnce(urlInfo) {
 
 // Retry timed out URLs with exponential backoff
 async function retryTimeouts(timedOutResults) {
-  if (timedOutResults.length === 0) return [];
+  if (timedOutResults.length === 0) {
+    return [];
+  }
 
   const maxRetries = 10;
   const baseDelay = 1000; // Start with 1 second

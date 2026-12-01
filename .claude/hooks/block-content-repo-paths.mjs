@@ -18,7 +18,9 @@ const CONTENT_PATHS = [
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const filePath = input.tool_input?.file_path ?? input.tool_input?.notebook_path;
-if (!filePath) process.exit(0);
+if (!filePath) {
+  process.exit(0);
+}
 
 const projectDir = process.env.CLAUDE_PROJECT_DIR ?? input.cwd ?? process.cwd();
 const rel = relative(projectDir, resolve(projectDir, filePath));

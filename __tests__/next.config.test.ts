@@ -85,17 +85,25 @@ describe("next.config", () => {
       it("should not have any redirects with malformed URLs", () => {
         const hasValidUrl = (url: string) => {
           // Check if URL starts with a forward slash
-          if (!url.startsWith("/")) return false;
+          if (!url.startsWith("/")) {
+            return false;
+          }
 
           // Check for double slashes (except for http://)
-          if (url.match(/(?<!:)\/\//)) return false;
+          if (url.match(/(?<!:)\/\//)) {
+            return false;
+          }
 
           // Check for trailing spaces
-          if (url.trim() !== url) return false;
+          if (url.trim() !== url) {
+            return false;
+          }
 
           // Check for URL-unsafe characters
           const unsafeChars = /[<>{}|^~[\]`]/;
-          if (unsafeChars.test(url)) return false;
+          if (unsafeChars.test(url)) {
+            return false;
+          }
 
           return true;
         };
@@ -124,10 +132,14 @@ describe("next.config", () => {
           start: string,
           visited = new Set<string>()
         ): boolean => {
-          if (visited.has(start)) return true;
+          if (visited.has(start)) {
+            return true;
+          }
 
           const destination = redirectMap.get(start);
-          if (!destination) return false;
+          if (!destination) {
+            return false;
+          }
 
           visited.add(start);
           // Check if the destination is also a source of another redirect
@@ -172,13 +184,17 @@ describe("next.config", () => {
 
           while (true) {
             const redirect = redirects.find((r) => r.source === current);
-            if (!redirect) break;
+            if (!redirect) {
+              break;
+            }
 
             chain.push(redirect.destination);
             current = redirect.destination;
 
             // Prevent infinite loops (though we test for them separately)
-            if (chain.length > MAX_CHAIN_LENGTH) break;
+            if (chain.length > MAX_CHAIN_LENGTH) {
+              break;
+            }
           }
 
           return chain;

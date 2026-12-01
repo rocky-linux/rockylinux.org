@@ -61,8 +61,12 @@ export function buildMagnet(
  * @returns A human-readable size such as `9.52 GiB`.
  */
 export function formatBytes(bytes: number): string {
-  if (!Number.isFinite(bytes) || bytes < 0) return "0 B";
-  if (bytes < 1024) return `${bytes} B`;
+  if (!Number.isFinite(bytes) || bytes < 0) {
+    return "0 B";
+  }
+  if (bytes < 1024) {
+    return `${bytes} B`;
+  }
 
   const units = ["KiB", "MiB", "GiB", "TiB"];
   let value = bytes / 1024;

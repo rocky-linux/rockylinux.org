@@ -1,5 +1,6 @@
 import type { ComponentProps } from "react";
 import { act, fireEvent, render, screen } from "test-utils";
+import { downloadTranslations } from "@/__fixtures__/downloadTranslations";
 
 import TabsClient from "../TabsClient";
 
@@ -39,30 +40,10 @@ const architectures: Props["architectures"] = {
 };
 
 const translations: Props["translations"] = {
+  ...downloadTranslations,
   tabs: TAB_NAMES,
   tabsShortened: TAB_NAMES,
   selectArchitecture: "Select architecture",
-  cards: {
-    defaultImages: {
-      title: "Default Images",
-      tooltips: { dvd: "", boot: "", minimal: "", buttonLabel: "" },
-      downloadOptions: { dvd: "", boot: "", minimal: "" },
-      torrent: "",
-      checksum: "",
-      baseOs: "",
-      archived: "",
-      checksums: "",
-    },
-    cloudImages: { title: "", downloadOptions: { qcow2: "" } },
-    container: {
-      title: "",
-      downloadOptions: { fullImage: "", minimalImage: "" },
-    },
-    liveImages: { title: "", downloadOptions: {} },
-    rpiImages: { title: "", download: "", readMe: "" },
-    wslImages: { title: "" },
-    visionfive2Images: { title: "", download: "", readMe: "" },
-  },
 };
 
 const tab = (arch: string) =>

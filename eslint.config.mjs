@@ -13,6 +13,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "out/**",
     "build/**",
+    "temp/**",
     "next-env.d.ts",
     "**/typings/",
     "**/public/",
@@ -111,6 +112,13 @@ const eslintConfig = defineConfig([
       ],
       "react/no-unescaped-entities": ["error", { forbid: [">", "}"] }],
       "react/jsx-no-literals": ["warn", { noStrings: true, ignoreProps: true }],
+    },
+  },
+  {
+    // Always brace control-flow bodies, including one-line early returns.
+    files: ["**/*.{js,jsx,mjs,ts,tsx}"],
+    rules: {
+      curly: ["error", "all"],
     },
   },
   {

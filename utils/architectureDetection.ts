@@ -13,7 +13,9 @@ export interface NavigatorWithUserAgentData extends Navigator {
  * Supports Apple Silicon (M1/M2/M3/M4/etc.), ARM64, RISC-V, and x86_64
  */
 export const detectArchitecture = (): string => {
-  if (typeof window === "undefined") return "x86_64"; // SSR fallback
+  if (typeof window === "undefined") {
+    return "x86_64";
+  } // SSR fallback
 
   const userAgent = navigator.userAgent;
 
