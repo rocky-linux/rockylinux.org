@@ -129,6 +129,23 @@ test.describe("Download architecture switching updates URL", () => {
 });
 
 test.describe("Download browser back/forward navigation", () => {
+  test("each tab click adds exactly one history entry", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "Tab switching is desktop only");
+
+    await page.goto("/download?arch=x86_64");
+    const historyLength = () => page.evaluate(() => window.history.length);
+    const start = await historyLength();
+
+    await switchArch(page, /aarch64/);
+    expect(await historyLength()).toBe(start + 1);
+
+    await switchArch(page, /ppc64le/);
+    expect(await historyLength()).toBe(start + 2);
+  });
+
   test("back and forward navigate architecture history", async ({
     page,
     isMobile,

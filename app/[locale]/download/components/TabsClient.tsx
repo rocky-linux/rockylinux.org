@@ -181,6 +181,14 @@ const TabsClient = ({ architectures, translations }: TabsClientProps) => {
   const updateArchitecture = (newArch: string) => {
     if (!availableArchitectures.includes(newArch)) return;
 
+    // A click makes Radix call onValueChange on mousedown and again on focus
+    // when the tab hasn't re-rendered as selected in between, so the same arch
+    // can arrive twice. Skip the repeat so each click adds one history entry.
+    // Read the live URL: the repeat runs before the re-render, so
+    // `searchParams` and `currentArch` still hold the previous arch.
+    const archInUrl = new URLSearchParams(window.location.search).get("arch");
+    if (newArch === archInUrl) return;
+
     // Immediately update client state for instant UI response
     startTransition(() => {
       setClientArch(newArch);
