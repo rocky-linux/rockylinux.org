@@ -62,7 +62,9 @@ const CommunityPage = async ({ params }: Props) => {
     sig: t("interests.sig.title"),
     sigDescription: t.rich("interests.sig.description", {
       link1: extLink(MATTERMOST),
-      link2: extLink("https://wiki.rockylinux.org/special_interest_groups/"),
+      link2: extLink(
+        "https://docs.rockylinux.org/10/teams/rel_eng/support/#rocky-linux-special-interest-groups-sigs"
+      ),
     }),
     docs: t("interests.docs.title"),
     docsDescription: t.rich("interests.docs.description", {
