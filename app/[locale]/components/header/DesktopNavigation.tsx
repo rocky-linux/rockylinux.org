@@ -33,10 +33,6 @@ const DesktopNavigation = ({ translations: t }: DesktopNavigationProps) => {
             href="/about/charter"
           />
           <NavListItem
-            title={t.about.wiki}
-            href="https://wiki.rockylinux.org"
-          />
-          <NavListItem
             title={t.about.sponsors}
             href="/about/sponsors"
           />
@@ -68,7 +64,7 @@ const DesktopNavigation = ({ translations: t }: DesktopNavigationProps) => {
           />
           <NavListItem
             title={t.community.irc}
-            href="https://wiki.rockylinux.org/irc/"
+            href="https://docs.rockylinux.org/10/teams/infra/irc/"
           />
           <NavListItem
             title={t.community.calendar}
