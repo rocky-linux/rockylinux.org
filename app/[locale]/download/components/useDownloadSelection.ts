@@ -96,8 +96,11 @@ export function useDownloadSelection(
   const writeUrl = (selection: RawSelection) => {
     const params = new URLSearchParams(searchParams.toString());
     for (const [key, value] of Object.entries(selection)) {
-      if (value) params.set(key, value);
-      else params.delete(key);
+      if (value) {
+        params.set(key, value);
+      } else {
+        params.delete(key);
+      }
     }
     // Shallow update: no server round-trip
     window.history.replaceState(null, "", `${pathname}?${params.toString()}`);
@@ -126,7 +129,9 @@ export function useDownloadSelection(
     const stale = (Object.keys(shown) as (keyof RawSelection)[]).some(
       (key) => searchParams.has(key) && searchParams.get(key) !== shown[key]
     );
-    if (hasParams && stale) writeUrl(shown);
+    if (hasParams && stale) {
+      writeUrl(shown);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, shown.version, shown.platform, shown.arch]);
 

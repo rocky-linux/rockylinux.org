@@ -57,7 +57,9 @@ function checkExpires(contents) {
 function resolveGpg() {
   for (const dir of GPG_SEARCH_DIRS) {
     const candidate = path.join(dir, "gpg");
-    if (fs.existsSync(candidate)) return candidate;
+    if (fs.existsSync(candidate)) {
+      return candidate;
+    }
   }
   throw new Error(`gpg not found in: ${GPG_SEARCH_DIRS.join(", ")}`);
 }

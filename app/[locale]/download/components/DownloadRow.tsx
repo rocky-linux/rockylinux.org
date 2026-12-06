@@ -54,15 +54,23 @@ const DownloadRow = ({
         variant={primary ? "default" : "outline"}
         className="w-full sm:w-44 sm:shrink-0"
       >
-        <a
-          href={href}
-          aria-label={actionAriaLabel}
-          {...(external
-            ? { target: "_blank", rel: "noopener noreferrer" }
-            : {})}
-        >
-          {actionLabel}
-        </a>
+        {external ? (
+          <a
+            href={href}
+            aria-label={actionAriaLabel}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {actionLabel}
+          </a>
+        ) : (
+          <a
+            href={href}
+            aria-label={actionAriaLabel}
+          >
+            {actionLabel}
+          </a>
+        )}
       </Button>
     )}
   </li>

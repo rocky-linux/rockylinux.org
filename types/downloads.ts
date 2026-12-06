@@ -132,16 +132,25 @@ export interface ProcessedOption {
   link: string;
 }
 
+/** A related link. `id` is stable across locales; `name` is translated. */
 export interface ProcessedLink {
+  id: string;
   name: string;
   link: string;
 }
 
+/**
+ * A card's downloads and links, plus the version those downloads belong to
+ * when it differs from the release. Device images are sometimes pinned to an
+ * older build, so `currentVersion` overrides the release label on that card.
+ */
 export interface ProcessedGroup {
   downloadOptions: ProcessedOption[];
   links: ProcessedLink[];
+  currentVersion?: string;
 }
 
+/** One release's processed download cards, keyed by card group. */
 export interface ProcessedVersion {
   versionName: string;
   versionId: string;
@@ -156,10 +165,55 @@ export interface ProcessedVersion {
   visionFive2Images: ProcessedGroup;
 }
 
+/** Processed download data for every architecture, keyed by arch. */
 export type ProcessedArchitectures = Record<
   string,
   { versions: ProcessedVersion[] }
 >;
+
+/** Translated labels used to build the download options and links. */
+export interface DownloadTranslations {
+  cards: {
+    defaultImages: {
+      downloadOptions: {
+        dvd: string;
+        boot: string;
+        minimal: string;
+      };
+      torrent: string;
+      checksum: string;
+      baseOs: string;
+      archived: string;
+      checksums: string;
+    };
+    cloudImages: {
+      downloadOptions: {
+        qcow2: string;
+      };
+    };
+    container: {
+      downloadOptions: {
+        fullImage: string;
+        minimalImage: string;
+      };
+    };
+    liveImages: {
+      downloadOptions: Record<string, string>;
+    };
+    rpiImages: {
+      download: string;
+      readMe: string;
+    };
+    wslImages: {
+      download: string;
+      readMe: string;
+    };
+    visionfive2Images: {
+      download: string;
+      readMe: string;
+    };
+  };
+}
 
 /** Where the user intends to run Rocky Linux. */
 export type PlatformId =

@@ -79,16 +79,16 @@ const MobileNavigation = ({
                 href={"/about/charter" as Route}
               />
               <NavListItem
-                title={t.about.wiki}
-                href="https://wiki.rockylinux.org"
-              />
-              <NavListItem
                 title={t.about.sponsors}
                 href={"/about/sponsors" as Route}
               />
               <NavListItem
                 title={t.about.partners}
                 href={"/about/partners" as Route}
+              />
+              <NavListItem
+                title={t.about.security}
+                href={"/security" as Route}
               />
             </NavList>
             <NavList name={t.communityName}>
@@ -106,7 +106,7 @@ const MobileNavigation = ({
               />
               <NavListItem
                 title={t.community.irc}
-                href="https://wiki.rockylinux.org/irc/"
+                href="https://docs.rockylinux.org/10/teams/infra/irc/"
               />
               <NavListItem
                 title={t.community.calendar}

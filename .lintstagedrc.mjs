@@ -8,7 +8,9 @@ const buildEslintCommand = (filenames) => {
       !f.includes(".lintstagedrc.js")
   );
 
-  if (filesToLint.length === 0) return "echo 'No files to lint'";
+  if (filesToLint.length === 0) {
+    return "echo 'No files to lint'";
+  }
 
   return `eslint ${filesToLint
     .map((f) => path.relative(process.cwd(), f))

@@ -1,5 +1,6 @@
 import type {
   DownloadData,
+  DownloadTranslations,
   ProcessedArchitectures,
   ProcessedGroup,
   ProcessedLink,
@@ -7,50 +8,6 @@ import type {
   ProcessedVersion,
   UrlEntry,
 } from "@/types/downloads";
-
-// Type for the translations object
-interface DownloadTranslations {
-  cards: {
-    defaultImages: {
-      downloadOptions: {
-        dvd: string;
-        boot: string;
-        minimal: string;
-      };
-      torrent: string;
-      checksum: string;
-      baseOs: string;
-      archived: string;
-      checksums: string;
-    };
-    cloudImages: {
-      downloadOptions: {
-        qcow2: string;
-      };
-    };
-    container: {
-      downloadOptions: {
-        fullImage: string;
-        minimalImage: string;
-      };
-    };
-    liveImages: {
-      downloadOptions: Record<string, string>;
-    };
-    rpiImages: {
-      download: string;
-      readMe: string;
-    };
-    wslImages: {
-      download: string;
-      readMe: string;
-    };
-    visionfive2Images: {
-      download: string;
-      readMe: string;
-    };
-  };
-}
 
 /**
  * Returns the URL of a download or link entry, or `undefined` when the entry
@@ -62,8 +19,12 @@ interface DownloadTranslations {
  * @returns The URL, or undefined when the entry is missing or disabled.
  */
 export function resolveUrl(entry?: UrlEntry): string | undefined {
-  if (entry === undefined) return undefined;
-  if (typeof entry === "string") return entry;
+  if (entry === undefined) {
+    return undefined;
+  }
+  if (typeof entry === "string") {
+    return entry;
+  }
   return entry.enabled === false ? undefined : entry.url;
 }
 
@@ -79,22 +40,27 @@ function buildOptions(
 
 // Builds a group's links, skipping missing and disabled entries
 function buildLinks(
-  pairs: [name: string, entry: UrlEntry | undefined][]
+  triples: [id: string, name: string, entry: UrlEntry | undefined][]
 ): ProcessedLink[] {
-  return pairs.flatMap(([name, entry]) => {
+  return triples.flatMap(([id, name, entry]) => {
     const link = resolveUrl(entry);
-    return link ? [{ name, link }] : [];
+    return link ? [{ id, name, link }] : [];
   });
 }
 
-// A group's links are only shown while it has at least one enabled download
+// A group's links and pinned version are only carried while it has at least
+// one enabled download, so an empty group stays empty
 function buildGroup(
   downloadOptions: ProcessedOption[],
-  getLinks: () => ProcessedLink[]
+  getLinks: () => ProcessedLink[],
+  currentVersion?: string
 ): ProcessedGroup {
+  const hasDownloads = downloadOptions.length > 0;
+
   return {
     downloadOptions,
-    links: downloadOptions.length > 0 ? getLinks() : [],
+    links: hasDownloads ? getLinks() : [],
+    ...(hasDownloads && currentVersion ? { currentVersion } : {}),
   };
 }
 
@@ -150,18 +116,22 @@ export function processArchitecturesData(
             () =>
               buildLinks([
                 [
+                  "torrent",
                   translations.cards.defaultImages.torrent,
                   links.defaultImages.torrent,
                 ],
                 [
+                  "checksum",
                   translations.cards.defaultImages.checksum,
                   links.defaultImages.checksum,
                 ],
                 [
+                  "baseOs",
                   translations.cards.defaultImages.baseOs,
                   links.defaultImages.baseOs,
                 ],
                 [
+                  "archived",
                   translations.cards.defaultImages.archived,
                   links.defaultImages.archived,
                 ],
@@ -182,6 +152,7 @@ export function processArchitecturesData(
             () =>
               buildLinks([
                 [
+                  "checksum",
                   translations.cards.defaultImages.checksum,
                   links.cloudImages?.checksum,
                 ],
@@ -216,6 +187,7 @@ export function processArchitecturesData(
             () =>
               buildLinks([
                 [
+                  "checksums",
                   translations.cards.defaultImages.checksums,
                   links.liveImages?.checksums,
                 ],
@@ -233,11 +205,17 @@ export function processArchitecturesData(
             () =>
               buildLinks([
                 [
+                  "checksum",
                   translations.cards.defaultImages.checksum,
                   links.rpiImages?.checksum,
                 ],
-                [translations.cards.rpiImages.readMe, links.rpiImages?.readMe],
-              ])
+                [
+                  "readMe",
+                  translations.cards.rpiImages.readMe,
+                  links.rpiImages?.readMe,
+                ],
+              ]),
+            options.rpiImages?.currentVersion
           );
 
           const wslImages = buildGroup(
@@ -251,10 +229,15 @@ export function processArchitecturesData(
             () =>
               buildLinks([
                 [
+                  "checksum",
                   translations.cards.defaultImages.checksum,
                   links.wslImages?.checksum,
                 ],
-                [translations.cards.wslImages.readMe, links.wslImages?.readMe],
+                [
+                  "readMe",
+                  translations.cards.wslImages.readMe,
+                  links.wslImages?.readMe,
+                ],
               ])
           );
 
@@ -269,10 +252,12 @@ export function processArchitecturesData(
             () =>
               buildLinks([
                 [
+                  "checksum",
                   translations.cards.defaultImages.checksum,
                   links.visionfive2Images?.checksum,
                 ],
                 [
+                  "readMe",
                   translations.cards.visionfive2Images.readMe,
                   links.visionfive2Images?.readMe,
                 ],

@@ -117,6 +117,26 @@ describe("downloadSelection", () => {
     expect(groupsFor(arches, "x86_64", "rocky-10", "containers")).toEqual([]);
   });
 
+  it("keeps the version a group is pinned to", () => {
+    const pinned: ProcessedArchitectures = {
+      aarch64: {
+        versions: [
+          makeVersion("rocky-10", {
+            rpiImages: {
+              downloadOptions: [option("RPi")],
+              links: [],
+              currentVersion: "v10.2",
+            },
+          }),
+        ],
+      },
+    };
+
+    expect(groupsFor(pinned, "aarch64", "rocky-10", "devices")).toEqual([
+      expect.objectContaining({ key: "rpiImages", currentVersion: "v10.2" }),
+    ]);
+  });
+
   it("respects per-platform architecture restrictions", () => {
     const keys = (arch: string) =>
       groupsFor(arches, arch, "rocky-10", "devices").map((g) => g.key);

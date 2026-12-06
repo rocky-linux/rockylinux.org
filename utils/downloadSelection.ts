@@ -92,12 +92,16 @@ export function groupsFor(
 ): ResolvedGroup[] {
   const version = arches[arch]?.versions.find((v) => v.versionId === versionId);
   const spec = PLATFORMS.find((p) => p.id === platform);
-  if (!version || !spec) return [];
+  if (!version || !spec) {
+    return [];
+  }
 
   return spec.groups.flatMap(({ key, archs }) => {
-    if (archs && !archs.includes(arch)) return [];
-    const { downloadOptions, links } = version[key];
-    return downloadOptions.length > 0 ? [{ key, downloadOptions, links }] : [];
+    if (archs && !archs.includes(arch)) {
+      return [];
+    }
+    const group = version[key];
+    return group.downloadOptions.length > 0 ? [{ key, ...group }] : [];
   });
 }
 
@@ -177,6 +181,8 @@ export function resolveArch(
   available: string[],
   requested: string | null
 ): string | undefined {
-  if (requested && available.includes(requested)) return requested;
+  if (requested && available.includes(requested)) {
+    return requested;
+  }
   return available.includes("x86_64") ? "x86_64" : available[0];
 }

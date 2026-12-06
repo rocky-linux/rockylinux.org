@@ -59,7 +59,9 @@ const DownloadWizard = ({ architectures }: Readonly<DownloadWizardProps>) => {
     selectArch,
   } = useDownloadSelection(architectures);
 
-  if (!release) return null;
+  if (!release) {
+    return null;
+  }
 
   return (
     <div className="mx-auto max-w-5xl space-y-12">

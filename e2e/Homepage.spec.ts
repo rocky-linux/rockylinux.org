@@ -60,46 +60,48 @@ test.describe("Homepage navigation", () => {
     await page.goto("/");
   });
 
-  test("desktop nav download button navigates to download page", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, "Desktop navigation not visible on mobile");
+  test(
+    "desktop nav download button navigates to download page",
+    { tag: "@desktop" },
+    async ({ page }) => {
+      const navDownload = page
+        .getByRole("navigation", { name: "Global" })
+        .getByRole("link", { name: "Download" });
 
-    const navDownload = page
-      .getByRole("navigation", { name: "Global" })
-      .getByRole("link", { name: "Download" });
+      await navDownload.click();
+      await expectDownloadPage(page);
+    }
+  );
 
-    await navDownload.click();
-    await expectDownloadPage(page);
-  });
+  test(
+    "desktop nav dropdown links to subpages",
+    { tag: "@desktop" },
+    async ({ page }) => {
+      await page.getByRole("button", { name: "About" }).click();
 
-  test("desktop nav dropdown links to subpages", async ({ page, isMobile }) => {
-    test.skip(isMobile, "Desktop navigation not visible on mobile");
+      const charterLink = page.getByRole("link", { name: "Community Charter" });
+      await expect(charterLink).toBeVisible();
+      await charterLink.click();
 
-    await page.getByRole("button", { name: "About" }).click();
+      await expect(page).toHaveURL(/\/about\/charter/);
+    }
+  );
 
-    const charterLink = page.getByRole("link", { name: "Community Charter" });
-    await expect(charterLink).toBeVisible();
-    await charterLink.click();
+  test(
+    "mobile menu opens and contains navigation links",
+    { tag: "@mobile" },
+    async ({ page }) => {
+      await page.getByRole("button", { name: "Open Main Menu" }).click();
 
-    await expect(page).toHaveURL(/\/about\/charter/);
-  });
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
 
-  test("mobile menu opens and contains navigation links", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(!isMobile, "Mobile menu only visible on small screens");
-
-    await page.getByRole("button", { name: "Open Main Menu" }).click();
-
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-
-    await expect(dialog.getByRole("link", { name: "News" })).toBeVisible();
-    await expect(dialog.getByRole("link", { name: "Download" })).toBeVisible();
-  });
+      await expect(dialog.getByRole("link", { name: "News" })).toBeVisible();
+      await expect(
+        dialog.getByRole("link", { name: "Download" })
+      ).toBeVisible();
+    }
+  );
 
   test("footer contains legal and social links", async ({ page }) => {
     const footer = page.getByRole("contentinfo");

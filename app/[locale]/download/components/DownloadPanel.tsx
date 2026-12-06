@@ -74,7 +74,9 @@ const DownloadPanel = ({
   const t = useTranslations("download");
 
   const hintFor = (key: GroupKey, optionId: string): string | undefined => {
-    if (key in GROUP_HINTS) return t(`hints.${GROUP_HINTS[key]}`);
+    if (key in GROUP_HINTS) {
+      return t(`hints.${GROUP_HINTS[key]}`);
+    }
     return OPTION_HINTS.has(optionId) ? t(`hints.${optionId}`) : undefined;
   };
 
@@ -108,6 +110,9 @@ const DownloadPanel = ({
         {groups.map((group) => {
           const title = groupTitle(group.key);
           const isContainer = group.key === "containerImages";
+          // Torrents are promoted: listed first, ahead of the direct downloads
+          const torrent = group.links.find((link) => link.id === "torrent");
+          const related = group.links.filter((link) => link.id !== "torrent");
           const actionLabel = isContainer
             ? t("results.openDockerHub")
             : t("results.download");
@@ -116,7 +121,26 @@ const DownloadPanel = ({
               {title ? (
                 <h4 className="font-display text-lg font-bold">{title}</h4>
               ) : null}
+              {group.currentVersion &&
+              group.currentVersion !== release.currentVersion ? (
+                <p className="text-sm text-muted-foreground">
+                  {t("releases.version", { version: group.currentVersion })}
+                </p>
+              ) : null}
               <ul className="divide-y">
+                {torrent ? (
+                  <DownloadRow
+                    name={torrent.name}
+                    hint={t("hints.torrent")}
+                    actionLabel={t("results.download")}
+                    actionAriaLabel={t("results.actionFor", {
+                      action: t("results.download"),
+                      name: torrent.name,
+                    })}
+                    href={torrent.link}
+                    primary
+                  />
+                ) : null}
                 {group.downloadOptions.map((option) => (
                   <DownloadRow
                     key={option.link}
@@ -131,19 +155,19 @@ const DownloadPanel = ({
                     external={isContainer}
                     primary={
                       group.key === "defaultImages"
-                        ? option.id === "dvd"
+                        ? !torrent && option.id === "dvd"
                         : group.downloadOptions.length === 1
                     }
                   />
                 ))}
               </ul>
-              {group.links.length > 0 ? (
+              {related.length > 0 ? (
                 <div className="mt-2 text-sm">
                   <p className="text-muted-foreground">
                     {t("results.related")}
                   </p>
                   <ul className="mt-1 flex flex-wrap gap-x-5 gap-y-1">
-                    {group.links.map((link) => (
+                    {related.map((link) => (
                       <li key={link.link}>
                         <a
                           href={link.link}

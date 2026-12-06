@@ -41,6 +41,24 @@ test.describe("Download page structure and defaults", () => {
     ).toBeChecked();
   });
 
+  test("the torrent is listed before the direct ISO downloads", async ({
+    page,
+  }) => {
+    const rows = page.getByRole("main").getByRole("listitem");
+    const first = rows.filter({ hasText: /Torrent/ }).first();
+    const dvd = rows.filter({ hasText: /DVD ISO/ }).filter({
+      has: page.getByRole("link", { name: "Download DVD ISO" }),
+    });
+
+    await expect(
+      first.getByRole("link", { name: /Download Torrent/ })
+    ).toHaveAttribute("href", /\.torrent$/);
+
+    const torrentY = (await first.boundingBox())?.y ?? 0;
+    const dvdY = (await dvd.first().boundingBox())?.y ?? 0;
+    expect(torrentY).toBeLessThan(dvdY);
+  });
+
   test("server ISO downloads are explained and listed", async ({ page }) => {
     const main = page.getByRole("main");
     await expect(
@@ -52,59 +70,60 @@ test.describe("Download page structure and defaults", () => {
     await expect(main.getByText(/no network required/i).first()).toBeVisible();
   });
 
-  test("architecture tabs are visible on desktop", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, "Desktop uses tabs, mobile uses combobox");
+  test(
+    "architecture tabs are visible on desktop",
+    { tag: "@desktop" },
+    async ({ page }) => {
+      await expect(page.getByRole("tab", { name: /x86_64/ })).toBeVisible();
+      await expect(page.getByRole("tab", { name: /aarch64/ })).toBeVisible();
+    }
+  );
 
-    await expect(page.getByRole("tab", { name: /x86_64/ })).toBeVisible();
-    await expect(page.getByRole("tab", { name: /aarch64/ })).toBeVisible();
-  });
+  test(
+    "architecture combobox is visible on mobile",
+    { tag: "@mobile" },
+    async ({ page }) => {
+      await expect(
+        page.getByRole("combobox", { name: "Select architecture" })
+      ).toBeVisible();
+    }
+  );
 
-  test("architecture combobox is visible on mobile", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(!isMobile, "Mobile uses combobox instead of tabs");
-
-    await expect(
-      page.getByRole("combobox", { name: "Select architecture" })
-    ).toBeVisible();
-  });
-
-  test("x86_64 is selected by default, not guessed from the browser", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, "Tab selection is desktop only");
-
-    await expect(
-      page.getByRole("tab", { name: /x86_64/, selected: true })
-    ).toBeVisible();
-  });
+  test(
+    "x86_64 is selected by default, not guessed from the browser",
+    { tag: "@desktop" },
+    async ({ page }) => {
+      await expect(
+        page.getByRole("tab", { name: /x86_64/, selected: true })
+      ).toBeVisible();
+    }
+  );
 });
 
 test.describe("Download URL query state — direct navigation", () => {
-  test("?arch=aarch64 selects ARM tab", async ({ page, isMobile }) => {
-    test.skip(isMobile, "Tab selection is desktop only");
+  test(
+    "?arch=aarch64 selects ARM tab",
+    { tag: "@desktop" },
+    async ({ page }) => {
+      await page.goto("/download?arch=aarch64");
 
-    await page.goto("/download?arch=aarch64");
+      await expect(
+        page.getByRole("tab", { name: /aarch64/, selected: true })
+      ).toBeVisible();
+    }
+  );
 
-    await expect(
-      page.getByRole("tab", { name: /aarch64/, selected: true })
-    ).toBeVisible();
-  });
+  test(
+    "?arch=ppc64le selects PowerPC tab",
+    { tag: "@desktop" },
+    async ({ page }) => {
+      await page.goto("/download?arch=ppc64le");
 
-  test("?arch=ppc64le selects PowerPC tab", async ({ page, isMobile }) => {
-    test.skip(isMobile, "Tab selection is desktop only");
-
-    await page.goto("/download?arch=ppc64le");
-
-    await expect(
-      page.getByRole("tab", { name: /ppc64le/, selected: true })
-    ).toBeVisible();
-  });
+      await expect(
+        page.getByRole("tab", { name: /ppc64le/, selected: true })
+      ).toBeVisible();
+    }
+  );
 
   test("?version=rocky-9 selects that release", async ({ page }) => {
     await page.goto("/download?version=rocky-9");
@@ -149,27 +168,27 @@ test.describe("Download selection updates URL", () => {
     await page.goto("/download");
   });
 
-  test("clicking ARM tab updates URL to arch=aarch64", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, "Tab switching is desktop only");
+  test(
+    "clicking ARM tab updates URL to arch=aarch64",
+    { tag: "@desktop" },
+    async ({ page }) => {
+      await switchArch(page, /aarch64/);
 
-    await switchArch(page, /aarch64/);
+      expect(getArchFromUrl(page)).toBe("aarch64");
+    }
+  );
 
-    expect(getArchFromUrl(page)).toBe("aarch64");
-  });
+  test(
+    "tabpanel content changes to match selected architecture",
+    { tag: "@desktop" },
+    async ({ page }) => {
+      await switchArch(page, /aarch64/);
 
-  test("tabpanel content changes to match selected architecture", async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, "Tab switching is desktop only");
-
-    await switchArch(page, /aarch64/);
-
-    await expect(page.getByRole("tabpanel", { name: /aarch64/ })).toBeVisible();
-  });
+      await expect(
+        page.getByRole("tabpanel", { name: /aarch64/ })
+      ).toBeVisible();
+    }
+  );
 
   test("choosing a release updates URL and content", async ({ page }) => {
     await page.getByRole("radio", { name: /Rocky Linux 9/ }).check();
@@ -282,6 +301,14 @@ test.describe("Download architecture selector", () => {
 
     await expect(page.getByText("Architecture: ARM (aarch64)")).toBeVisible();
     await expect(page.getByRole("tabpanel")).toHaveCount(0);
+  });
+});
+
+test.describe("Download device images", () => {
+  test("show the build a device image is pinned to", async ({ page }) => {
+    await page.goto("/download?version=rocky-10&platform=devices");
+
+    await expect(page.getByText("Version v10.2")).toBeVisible();
   });
 });
 
