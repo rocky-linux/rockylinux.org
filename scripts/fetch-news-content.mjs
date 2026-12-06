@@ -15,11 +15,13 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const parseTimeoutMs = (raw) => {
-  if (raw === undefined) return 120_000;
+  if (raw === undefined) {
+    return 120_000;
+  }
   const n = Number(raw);
   if (!Number.isFinite(n) || n < 0) {
     console.error(
-      `[fetch-news-content] invalid NEWS_FETCH_TIMEOUT_MS=${JSON.stringify(raw)} — must be a non-negative finite number.`,
+      `[fetch-news-content] invalid NEWS_FETCH_TIMEOUT_MS=${JSON.stringify(raw)} — must be a non-negative finite number.`
     );
     process.exit(1);
   }
@@ -60,8 +62,7 @@ const CONTENT_IMAGES_DIR = resolve(REPO_ROOT, "public", "images", "content");
 // Resolve `git` to an absolute path from a set of system-owned directories so
 // the spawn cannot be hijacked by a binary in a user-writable directory the
 // calling shell happens to have on its PATH (SonarCloud javascript:S4036).
-const programFiles =
-  process.env.ProgramFiles ?? String.raw`C:\Program Files`;
+const programFiles = process.env.ProgramFiles ?? String.raw`C:\Program Files`;
 const programFilesX86 =
   process.env["ProgramFiles(x86)"] ?? String.raw`C:\Program Files (x86)`;
 const SAFE_PATH_DIRS =
@@ -83,10 +84,12 @@ const GIT_EXECUTABLE = process.platform === "win32" ? "git.exe" : "git";
 // + locked PATH env on spawn is the real S4036 mitigation; the ownership
 // check is defense-in-depth on top of that.
 const findGitBin = () => {
-  const candidates = SAFE_PATH_DIRS.map((dir) => join(dir, GIT_EXECUTABLE)).filter(
-    existsSync,
-  );
-  if (candidates.length === 0) return null;
+  const candidates = SAFE_PATH_DIRS.map((dir) =>
+    join(dir, GIT_EXECUTABLE)
+  ).filter(existsSync);
+  if (candidates.length === 0) {
+    return null;
+  }
   if (process.platform === "win32") {
     return { path: candidates[0], rootOwned: true };
   }
@@ -128,7 +131,7 @@ process.on("uncaughtException", (e) => {
 
 if (git && !git.rootOwned) {
   log(
-    `warning: using ${git.path}, which is not root-owned. Acceptable for Homebrew/Nix toolchains, but CI/Vercel should resolve a root-owned binary.`,
+    `warning: using ${git.path}, which is not root-owned. Acceptable for Homebrew/Nix toolchains, but CI/Vercel should resolve a root-owned binary.`
   );
 }
 
@@ -140,15 +143,14 @@ if (process.env.SKIP_NEWS_FETCH === "1") {
 if (!existsSync(join(REPO_ROOT, "package.json"))) {
   fail(
     `script appears to be running outside its repo (no package.json at ${REPO_ROOT}). Aborting.`,
-    { cleanupTmp: false },
+    { cleanupTmp: false }
   );
 }
 
 if (!GIT_BIN) {
-  fail(
-    `could not find ${GIT_EXECUTABLE} in ${SAFE_PATH}. Aborting.`,
-    { cleanupTmp: false },
-  );
+  fail(`could not find ${GIT_EXECUTABLE} in ${SAFE_PATH}. Aborting.`, {
+    cleanupTmp: false,
+  });
 }
 
 rmSync(TMP_DIR, { recursive: true, force: true });
@@ -171,22 +173,26 @@ const clone = spawnSync(
     env: { ...process.env, PATH: SAFE_PATH },
     timeout: CLONE_TIMEOUT_MS,
     killSignal: "SIGTERM",
-  },
+  }
 );
 
 if (clone.error) {
   if (clone.error.code === "ETIMEDOUT") {
     fail(
-      `git clone exceeded ${CLONE_TIMEOUT_MS}ms timeout — override with NEWS_FETCH_TIMEOUT_MS.`,
+      `git clone exceeded ${CLONE_TIMEOUT_MS}ms timeout — override with NEWS_FETCH_TIMEOUT_MS.`
     );
   }
   fail(`failed to spawn git: ${clone.error.message}`);
 }
 if (clone.status === null) {
-  fail(`git was terminated by ${clone.signal ?? "unknown signal"} before completing.`);
+  fail(
+    `git was terminated by ${clone.signal ?? "unknown signal"} before completing.`
+  );
 }
 if (clone.status !== 0) {
-  fail(`git clone failed (exit ${clone.status}). Set SKIP_NEWS_FETCH=1 to bypass for offline work.`);
+  fail(
+    `git clone failed (exit ${clone.status}). Set SKIP_NEWS_FETCH=1 to bypass for offline work.`
+  );
 }
 
 const clonedNewsDir = resolve(TMP_DIR, "news");
@@ -218,7 +224,7 @@ if (existsSync(clonedImagesDir)) {
   rmSync(CONTENT_IMAGES_DIR, { recursive: true, force: true });
   renameSync(clonedImagesDir, CONTENT_IMAGES_DIR);
   log(
-    `public/images/content/ populated from ${redactedUrl}@${CONTENT_REPO_BRANCH}.`,
+    `public/images/content/ populated from ${redactedUrl}@${CONTENT_REPO_BRANCH}.`
   );
 } else {
   // Stale assets from a previous build would otherwise linger and 404-mask.

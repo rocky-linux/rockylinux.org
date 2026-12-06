@@ -158,7 +158,15 @@ npx playwright open http://localhost:3000/download
 npx playwright open --viewport-size=375,812 http://localhost:3000/download
 ```
 
-Document any differences in the test file and use `test.skip(isMobile, ...)` or `test.skip(!isMobile, ...)` to scope tests to the correct viewport.
+Scope a test to one layout by tagging it `@desktop` or `@mobile`. Each project in `playwright.config.ts` has a `grepInvert` that drops the other layout's tag, so a desktop-only test never runs on the mobile projects, and vice versa:
+
+```typescript
+test("clicking ARM tab updates URL", { tag: "@desktop" }, async ({ page }) => {
+  // ...
+});
+```
+
+Don't use `test.skip(isMobile, ...)` for this. SonarCloud's S1607 ("Tests should not be skipped without providing a reason") flags every `test.skip` call that doesn't have a comment next to it, and ignores Playwright's reason argument, because the project's `jest` dependency makes Sonar apply its Jest rules to the e2e files too. Tags also keep the per-layout filtering in one place.
 
 ## Accessible Names and Localization
 

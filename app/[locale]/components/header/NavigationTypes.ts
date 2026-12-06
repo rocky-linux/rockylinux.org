@@ -7,9 +7,9 @@ export interface NavigationMenuItems {
   about: {
     about: string;
     charter: string;
-    wiki: string;
     sponsors: string;
     partners: string;
+    security: string;
   };
   community: {
     coc: string;

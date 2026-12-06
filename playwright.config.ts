@@ -30,31 +30,39 @@ export default defineConfig({
     trace: "on-first-retry",
   },
 
-  /* Configure projects for major browsers */
+  /*
+   * Configure projects for major browsers. Tag a test `@desktop` or `@mobile`
+   * when it only applies to that layout; each project skips the other tag.
+   */
   projects: [
     {
       name: "chromium",
       use: { ...devices["Desktop Chrome"] },
+      grepInvert: /@mobile/,
     },
 
     {
       name: "firefox",
       use: { ...devices["Desktop Firefox"] },
+      grepInvert: /@mobile/,
     },
 
     {
       name: "webkit",
       use: { ...devices["Desktop Safari"] },
+      grepInvert: /@mobile/,
     },
 
     /* Test against mobile viewports. */
     {
       name: "Mobile Chrome",
       use: { ...devices["Pixel 5"] },
+      grepInvert: /@desktop/,
     },
     {
       name: "Mobile Safari",
       use: { ...devices["iPhone 12"] },
+      grepInvert: /@desktop/,
     },
   ],
 

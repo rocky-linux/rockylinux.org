@@ -3,41 +3,7 @@ import {
   resolveUrl,
 } from "@/utils/downloadDataProcessor";
 import type { DownloadData, Version } from "@/types/downloads";
-
-type Translations = Parameters<typeof processArchitecturesData>[1];
-
-const translations = {
-  tabs: {},
-  tabsShortened: {},
-  cards: {
-    defaultImages: {
-      title: "Default Images",
-      tooltips: { dvd: "", boot: "", minimal: "", buttonLabel: "" },
-      downloadOptions: { dvd: "DVD ISO", boot: "Boot ISO", minimal: "Minimal" },
-      torrent: "Torrent",
-      checksum: "CHECKSUM",
-      baseOs: "BaseOS",
-      archived: "Archived",
-      checksums: "CHECKSUMS",
-    },
-    cloudImages: { title: "Cloud", downloadOptions: { qcow2: "QCOW2" } },
-    container: {
-      title: "Container",
-      downloadOptions: { fullImage: "Full", minimalImage: "Minimal" },
-    },
-    liveImages: {
-      title: "Live",
-      downloadOptions: { gnome: "GNOME", kde: "KDE" },
-    },
-    rpiImages: { title: "RPi", download: "RPi Image", readMe: "README" },
-    wslImages: { title: "WSL", download: "WSL Image", readMe: "README" },
-    visionfive2Images: {
-      title: "VisionFive 2",
-      download: "VF2 Image",
-      readMe: "README",
-    },
-  },
-} satisfies Translations;
+import { downloadTranslations } from "@/__fixtures__/downloadTranslations";
 
 const makeVersion = (
   downloadOptions: Partial<Version["downloadOptions"]> = {}
@@ -74,7 +40,7 @@ const makeVersion = (
 });
 
 const process = (architectures: DownloadData["architectures"]) =>
-  processArchitecturesData({ architectures }, translations);
+  processArchitecturesData({ architectures }, downloadTranslations);
 
 describe("resolveUrl", () => {
   it("returns plain string entries", () => {
@@ -238,6 +204,31 @@ describe("processArchitecturesData", () => {
     const version = result.x86_64.versions[0];
     expect(version.cloudImages).toEqual({ downloadOptions: [], links: [] });
     expect(version.liveImages).toEqual({ downloadOptions: [], links: [] });
+  });
+
+  it("carries a group's own version when it is pinned to an older build", () => {
+    const version = makeVersion();
+    version.downloadOptions.rpiImages = {
+      currentVersion: "v10.2",
+      download: "https://example.com/vault/rpi-10.2.raw",
+    };
+
+    const result = process({ aarch64: { versions: [version] } });
+
+    const { rpiImages, currentVersion } = result.aarch64.versions[0];
+    expect(currentVersion).toBe("v10.2");
+    expect(rpiImages.currentVersion).toBe("v10.2");
+  });
+
+  it("omits a group version when the group does not pin one", () => {
+    const version = makeVersion();
+    version.downloadOptions.rpiImages = {
+      download: "https://example.com/rpi.raw",
+    };
+
+    const result = process({ aarch64: { versions: [version] } });
+
+    expect(result.aarch64.versions[0].rpiImages.currentVersion).toBeUndefined();
   });
 
   it("removes an architecture with no enabled downloads", () => {
