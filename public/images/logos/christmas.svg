@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <title>Rocky Linux Christmas ornament icon</title>
+  <g>
+    <g>
+      <ellipse cx="120" cy="22" rx="9" ry="12" fill="none" stroke="#C8932C" stroke-width="5" />
+      <path fill="#DDA638" d="M105 34H135Q138 34 138 37L140 61H100L102 37Q102 34 105 34Z" />
+      <path fill="#F1C963" d="M105 37H110L108 59H103Z" />
+      <path fill="#BB8428" d="M132 37H136L138 61H134Z" />
+      <path fill="#C38B29" d="M118 39H122V59H118Z" />
+    </g>
+    <g transform="translate(24 56)">
+      <path d="M186.658 127.658C190.119 117.746 192 107.093 192 96C192 42.9807 149.019 0 96 0C42.9807 0 0 42.9807 0 96C0 122.234 10.523 146.011 27.5783 163.338L124.958 65.9584L149 90L186.658 127.658ZM169.122 158.205L124.958 114.042L55.7978 183.202C68.0269 188.849 81.6455 192 96 192C125.288 192 151.514 178.884 169.122 158.205Z" fill-rule="evenodd" clip-rule="evenodd" fill="#10B981" />
+    </g>
+    <path fill="#E8B838" d="M223 88L226.2 96.8L235 100L226.2 103.2L223 112L219.8 103.2L211 100L219.8 96.8Z" />
+  </g>
+</svg>

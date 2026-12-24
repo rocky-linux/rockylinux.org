@@ -49,5 +49,17 @@
     "iconSize": 272,
     "iconX": -13,
     "iconY": -3
+  },
+  {
+    "name": "Christmas",
+    "startDate": "2026-12-22",
+    "endDate": "2026-12-29",
+    "icon": "/images/logos/christmas.svg",
+    "favicon": "/images/logos/christmas_favicon.png",
+    "tooltip": "Merry Christmas from Rocky Linux!",
+    "recurring": true,
+    "iconSize": 256,
+    "iconX": 8,
+    "iconY": -2
   }
 ]
