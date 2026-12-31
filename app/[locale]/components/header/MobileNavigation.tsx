@@ -4,6 +4,7 @@ import {
   Sheet,
   SheetTrigger,
   SheetContent,
+  SheetTitle,
   SheetClose,
 } from "@/components/ui/sheet";
 import { Accordion } from "@/components/ui/accordion";
@@ -55,8 +56,10 @@ const MobileNavigation = ({
         </SheetTrigger>
         <SheetContent
           side="right"
+          aria-describedby={undefined}
           className="w-full"
         >
+          <SheetTitle className="sr-only">{openMainMenuSRText}</SheetTitle>
           <Link href={"/" as Route}>
             <BrandedLogo />
             <span className="sr-only">{rockyLinuxSRText}</span>
