@@ -125,14 +125,28 @@ export interface DownloadData {
   };
 }
 
+/** A download button. `id` is stable across locales; `label` is translated. */
+export interface ProcessedOption {
+  id: string;
+  label: string;
+  link: string;
+}
+
+/** A related link. `id` is stable across locales; `name` is translated. */
+export interface ProcessedLink {
+  id: string;
+  name: string;
+  link: string;
+}
+
 /**
  * A card's downloads and links, plus the version those downloads belong to
  * when it differs from the release. Device images are sometimes pinned to an
  * older build, so `currentVersion` overrides the release label on that card.
  */
 export interface ProcessedGroup {
-  downloadOptions: { label: string; link: string }[];
-  links: { name: string; link: string }[];
+  downloadOptions: ProcessedOption[];
+  links: ProcessedLink[];
   currentVersion?: string;
 }
 
@@ -157,19 +171,10 @@ export type ProcessedArchitectures = Record<
   { versions: ProcessedVersion[] }
 >;
 
-/** Translated labels used to build and render the download cards. */
+/** Translated labels used to build the download options and links. */
 export interface DownloadTranslations {
-  tabs: Record<string, string>;
-  tabsShortened: Record<string, string>;
   cards: {
     defaultImages: {
-      title: string;
-      tooltips: {
-        dvd: string;
-        boot: string;
-        minimal: string;
-        buttonLabel: string;
-      };
       downloadOptions: {
         dvd: string;
         boot: string;
@@ -182,36 +187,51 @@ export interface DownloadTranslations {
       checksums: string;
     };
     cloudImages: {
-      title: string;
       downloadOptions: {
         qcow2: string;
       };
     };
     container: {
-      title: string;
       downloadOptions: {
         fullImage: string;
         minimalImage: string;
       };
     };
     liveImages: {
-      title: string;
       downloadOptions: Record<string, string>;
     };
     rpiImages: {
-      title: string;
       download: string;
       readMe: string;
     };
     wslImages: {
-      title: string;
       download: string;
       readMe: string;
     };
     visionfive2Images: {
-      title: string;
       download: string;
       readMe: string;
     };
   };
 }
+
+/** Where the user intends to run Rocky Linux. */
+export type PlatformId =
+  | "install"
+  | "cloud"
+  | "containers"
+  | "desktop"
+  | "wsl"
+  | "devices";
+
+export type GroupKey = Exclude<
+  keyof ProcessedVersion,
+  "versionName" | "versionId" | "currentVersion" | "plannedEol"
+>;
+
+export type Release = Pick<
+  ProcessedVersion,
+  "versionId" | "versionName" | "currentVersion" | "plannedEol"
+>;
+
+export type ResolvedGroup = ProcessedGroup & { key: GroupKey };

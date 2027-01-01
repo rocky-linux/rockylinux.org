@@ -94,7 +94,7 @@ describe("processArchitecturesData", () => {
 
     const { defaultImages } = result.x86_64.versions[0];
     expect(defaultImages.downloadOptions).toEqual([
-      { label: "Boot ISO", link: "https://example.com/boot.iso" },
+      { id: "boot", label: "Boot ISO", link: "https://example.com/boot.iso" },
     ]);
     expect(defaultImages.links).toHaveLength(4);
   });
@@ -141,8 +141,8 @@ describe("processArchitecturesData", () => {
     });
 
     expect(result.x86_64.versions[0].liveImages.downloadOptions).toEqual([
-      { label: "GNOME", link: "https://example.com/gnome.iso" },
-      { label: "KDE", link: "https://example.com/kde.iso" },
+      { id: "gnome", label: "GNOME", link: "https://example.com/gnome.iso" },
+      { id: "kde", label: "KDE", link: "https://example.com/kde.iso" },
     ]);
   });
 
@@ -192,9 +192,19 @@ describe("processArchitecturesData", () => {
     ]);
     expect(rpiImages).toEqual({
       downloadOptions: [
-        { label: "RPi Image", link: "https://example.com/rpi.raw" },
+        {
+          id: "download",
+          label: "RPi Image",
+          link: "https://example.com/rpi.raw",
+        },
       ],
-      links: [{ name: "CHECKSUM", link: "https://example.com/rpi/CHECKSUM" }],
+      links: [
+        {
+          id: "checksum",
+          name: "CHECKSUM",
+          link: "https://example.com/rpi/CHECKSUM",
+        },
+      ],
     });
   });
 
