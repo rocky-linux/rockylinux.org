@@ -55,10 +55,6 @@ const DesktopNavigation = ({ translations: t }: DesktopNavigationProps) => {
             href="https://forums.rockylinux.org"
           />
           <NavListItem
-            title={t.community.mailing}
-            href="https://lists.resf.org/"
-          />
-          <NavListItem
             title={t.community.mattermost}
             href="https://chat.rockylinux.org/"
           />

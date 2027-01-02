@@ -32,7 +32,6 @@ export default function Header() {
     community: {
       coc: tNav("community.coc"),
       forums: tNav("community.forums"),
-      mailing: tNav("community.mailing"),
       mattermost: tNav("community.mattermost"),
       irc: tNav("community.irc"),
       calendar: tNav("community.calendar"),
