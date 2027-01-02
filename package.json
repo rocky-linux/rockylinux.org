@@ -95,9 +95,14 @@
     "tailwindcss": "^4.2.1"
   },
   "overrides": {
-    "glob": "^14.0.6",
+    "glob": "^15.0.14",
+    "parse5": "^8.1.1",
     "postcss": "$postcss",
     "postcss-selector-parser": "^6.1.5",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "test-exclude": {
+      ".": "^7.0.2",
+      "minimatch": "^11.0.33"
+    }
   }
 }
