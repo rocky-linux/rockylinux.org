@@ -14,7 +14,6 @@ export interface NavigationMenuItems {
   community: {
     coc: string;
     forums: string;
-    mailing: string;
     mattermost: string;
     irc: string;
     calendar: string;

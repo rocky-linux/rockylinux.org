@@ -93,7 +93,7 @@ test.describe("Homepage navigation", () => {
     async ({ page }) => {
       await page.getByRole("button", { name: "Open Main Menu" }).click();
 
-      const dialog = page.getByRole("dialog");
+      const dialog = page.getByRole("dialog", { name: "Open Main Menu" });
       await expect(dialog).toBeVisible();
 
       await expect(dialog.getByRole("link", { name: "News" })).toBeVisible();
