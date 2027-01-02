@@ -99,6 +99,10 @@
     "parse5": "^8.1.1",
     "postcss": "$postcss",
     "postcss-selector-parser": "^6.1.5",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "test-exclude": {
+      ".": "^7.0.2",
+      "minimatch": "^11.0.33"
+    }
   }
 }
